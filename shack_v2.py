@@ -34,6 +34,7 @@ class ShackTrainer:
         self.fov = tk.IntVar(value=120)
         self.smooth = tk.IntVar(value=5)
         self.score = 0
+        self.hits = 0
         self.shots = 0
         self.target_x = 560
         self.target_y = 280
@@ -147,7 +148,7 @@ class ShackTrainer:
                            fg=GREEN if self.running else RED)
 
     def reset(self):
-        self.score = self.shots = 0
+        self.score = self.hits = self.shots = 0
         self.cross_x, self.cross_y = 430, 280
         self._update_stats()
         self._draw()
@@ -177,6 +178,7 @@ class ShackTrainer:
         self.shots += 1
         radius = 13 if self.headshot_mode else 25
         if math.hypot(event.x - self.target_x, event.y - self.target_y) <= radius:
+            self.hits += 1
             self.score += 2 if self.headshot_mode else 1
             self.target_x = random.randint(70, max(80, self.canvas.winfo_width() - 70))
             self.target_y = random.randint(70, max(80, self.canvas.winfo_height() - 70))
@@ -184,9 +186,9 @@ class ShackTrainer:
         self._draw()
 
     def _update_stats(self):
-        accuracy = round((self.score / self.shots) * 100) if self.shots else 0
+        accuracy = round((self.hits / self.shots) * 100) if self.shots else 0
         self.score_label.config(text=f"SCORE  {self.score}")
-        self.hit_label.config(text=f"HITS  {self.score if not self.headshot_mode else self.score // 2}")
+        self.hit_label.config(text=f"HITS  {self.hits}")
         self.accuracy_label.config(text=f"ACCURACY  {accuracy}%")
 
     def tick(self):
